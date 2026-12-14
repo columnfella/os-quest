@@ -33,7 +33,7 @@ export function levelInfo(xp: number) {
 }
 
 /** The DBA career ladder: every level is a promotion. */
-const TITLES = ['SQL Newbie', 'Query Writer', 'Joiner', 'Subquery Smith', 'Aggregator', 'Function Author', 'Trigger Tamer', 'Normalizer', 'Schema Architect', 'Query Optimizer', 'Senior DBA', 'Principal DBA', 'Postgres Wizard'];
+const TITLES = ['Boot Loader', 'Page Fault', 'Frame Allocator', 'TLB Hit', 'Pager', 'Swapper', 'Disk Scheduler', 'RAID Builder', 'Inode Keeper', 'File-System Hacker', 'Kernel Hacker', 'Sysadmin', 'Root'];
 export const jobTitle = (level: number) => (level <= TITLES.length ? TITLES[level - 1] : 'Elephant Whisperer');
 
 // ---------- achievements (generic + one per chapter, generated from the course) ----------
@@ -52,9 +52,9 @@ export function buildAchievements(course: CourseIndex): Achievement[] {
     { id: 'century', name: 'Century', desc: 'Answer 100 questions correctly', icon: 'sports_medal_3d.png', test: (s) => s.stats.correct >= 100 },
     { id: 'xp1000', name: 'Four Figures', desc: 'Earn 1,000 XP', icon: 'money_bag_3d.png', test: (s) => s.xp >= 1000 },
     { id: 'streak3', name: 'Habit Forming', desc: 'Keep a 3-day streak', icon: 'glowing_star_3d.png', test: (s) => s.streak >= 3 },
-    { id: 'lab1', name: 'Hello, Postgres', desc: 'Solve your first SQL Lab exercise', icon: 'db_terminal.svg', test: (s) => labsSolved(s) >= 1 },
-    { id: 'lab10', name: 'Query Machine', desc: 'Solve 10 SQL Lab exercises', icon: 'db_cylinder.svg', test: (s) => labsSolved(s) >= 10 },
-    { id: 'lab25', name: 'Result Set Pro', desc: 'Solve 25 SQL Lab exercises', icon: 'trophy_3d.png', test: (s) => labsSolved(s) >= 25 },
+    { id: 'lab1', name: 'Hello, Kernel', desc: 'Solve your first OS Lab exercise', icon: 'db_terminal.svg', test: (s) => labsSolved(s) >= 1 },
+    { id: 'lab10', name: 'Simulator', desc: 'Solve 10 OS Lab exercises', icon: 'db_cylinder.svg', test: (s) => labsSolved(s) >= 10 },
+    { id: 'lab25', name: 'Exam Ready', desc: 'Solve 25 OS Lab exercises', icon: 'trophy_3d.png', test: (s) => labsSolved(s) >= 25 },
     { id: 'clean', name: 'Clean Run', desc: 'Solve a Lab exercise on the first try, no hints', icon: 'hundred_points_3d.png', test: (s) => Object.entries(s.lessons).some(([k, l]) => k.startsWith('lab:') && l.stars === 3) },
     ...course.chapters.map((c) => ({
       id: `ch:${c.id}`,

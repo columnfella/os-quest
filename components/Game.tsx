@@ -10,14 +10,14 @@ import ChapterView from './Chapter';
 import EvaluateLoader from './Evaluate';
 import ExamLoader from './Exam';
 import FinalExamLoader from './FinalExam';
-import Home, { TopBar } from './Home';
+import Home from './Home';
 import Lesson, { type LessonResult } from './Lesson';
 import Match from './Match';
 import Onboarding from './Onboarding';
 import Results from './Results';
 import { BadgeToast, ProfilePanel, RenamePanel, SettingsPanel } from './Panels';
 import { Asset } from './ui';
-import { ActivityBar, StatusBar, TerminalDock, TopPanel, type ActivityId } from './Ide';
+import { ActivityBar, HeaderBar, TerminalDock, TopPanel, type ActivityId } from './Ide';
 
 // the lab, shell and reference load only when opened, keeping the home page light
 const LabScreen = dynamic(() => import('./os/LabScreen'), { ssr: false, loading: () => <div className="onboard"><span className="spinner" aria-label="Loading exercise" /></div> });
@@ -151,11 +151,14 @@ export default function Game({ course: raw }: { course: Course }) {
                 <Terminal user={g.profile.name} onBack={() => setFull(false)} />
               </div>
             )}
-            {(screen.v === 'home' || screen.v === 'chapter') && (
-              <div className="top-stack">
-                <TopBar g={g} openPanel={openPanel} onHome={() => go({ v: 'home' })} />
-              </div>
-            )}
+            <HeaderBar
+              g={g}
+              title={full ? 'Terminal' : screen.v === 'home' ? course.title : where || course.title}
+              subtitle={full ? 'student@os-quest: ~' : screen.v === 'home' ? 'Operating Systems · CSC 3351 final' : course.title}
+              onBack={full ? () => setFull(false) : screen.v === 'home' ? undefined : screen.v === 'chapter' || screen.v === 'final' ? () => go({ v: 'home' }) : 'chapterId' in screen ? () => go({ v: 'chapter', id: screen.chapterId }) : 'lesson' in screen ? () => go({ v: 'chapter', id: screen.lesson.chapterId }) : () => go({ v: 'home' })}
+              onProfile={() => setPanel('profile')}
+              onMenu={() => setPanel('settings')}
+            />
             <AnimatePresence mode="wait">
               {screen.v === 'home' && (
                 <m.div key="home" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.18 }}>
@@ -225,7 +228,6 @@ export default function Game({ course: raw }: { course: Course }) {
             </AnimatePresence>
 
             {dock && <TerminalDock user={g.profile.name} onClose={() => setDock(false)} />}
-            <StatusBar g={g} where={where} onDock={() => setDock((d) => !d)} />
             <ProfilePanel open={panel === 'profile'} onClose={() => setPanel(null)} g={g} onRename={() => setPanel('rename')} />
             <RenamePanel open={panel === 'rename'} onClose={() => setPanel(null)} g={g} />
             <SettingsPanel open={panel === 'settings'} onClose={() => setPanel(null)} g={g} />

@@ -1,6 +1,6 @@
 'use client';
 import { m } from 'framer-motion';
-import { Calculator, CalendarDays, GraduationCap, Moon, Settings, Star, Sun, SquareTerminal } from 'lucide-react';
+import { Minus, Square, X, Calculator, CalendarDays, ChevronRight, GraduationCap, Moon, Settings, Star, Sun, SquareTerminal } from 'lucide-react';
 import { useCourse, type Chapter } from '@/lib/course';
 import { learnLessons } from '@/lessons';
 import { labProgress, progressFrom } from '@/lib/progress';
@@ -38,46 +38,31 @@ export function TopBar({ g, openPanel, onHome }: { g: Game; openPanel: (p: Panel
 
 export const chapterProgress = (g: Game, ch: Chapter) => progressFrom(g.state.lessons, ch);
 
-function ChapterCard({ ch, i, g, onOpen }: { ch: Chapter; i: number; g: Game; onOpen: () => void }) {
-  const course = useCourse();
+/** One chapter as a GNOME Settings-style row: icon, title, subtitle, progress, chevron. */
+function ChapterCard({ ch, g, onOpen }: { ch: Chapter; i: number; g: Game; onOpen: () => void }) {
   const p = chapterProgress(g, ch);
   const missed = ch.questionKeys.filter((k) => g.state.missed.includes(k)).length;
-  const learn = learnLessons(ch.id).length;
   const lab = labProgress(g.state.lessons, ch);
+  const pct = p.total ? Math.round((100 * p.done) / p.total) : 0;
   return (
-    <m.button
-      className="ch-card"
-      style={{ ['--c' as string]: ch.color }}
-      onClick={() => { onOpen(); }}
-      initial={{ opacity: 0, y: 40, rotate: -3 }}
-      animate={{ opacity: 1, y: 0, rotate: 0 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 18, delay: i * 0.06 }}
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ filter: 'brightness(0.92)' }}
-    >
-      <span className="ch-num">{ch.number ?? i + 1}</span>
-      <Asset name={ch.icon} size={72} className="ch-icon" />
-      <span className="ch-body">
-        <small>{ch.number !== null ? `Chapter ${ch.number}` : 'Chapter'}</small>
-        <b>{ch.title}</b>
-        {ch.tagline && <em>{ch.tagline}</em>}
-      </span>
-      <span className="ch-foot">
+    <button className="adw-row ch-row" style={{ ['--c' as string]: ch.color }} onClick={() => { onOpen(); }}>
+      <Asset name={ch.icon} size={40} className="ch-icon" />
+      <span className="adw-row-text">
+        <b>{ch.number !== null ? `${ch.number}. ` : ''}{ch.title}</b>
+        {ch.tagline && <small>{ch.tagline}</small>}
         <span className="ch-meta">
-          {learn > 0 && <span className="ch-learn">{learn} lessons</span>}
-          {lab.total > 0 && <span className="ch-lab">{lab.solved}/{lab.total} OS labs</span>}
-          {course.parts.length > 1
-            ? course.parts.map((pt) => {
-                const n = ch.questionKeys.filter((k) => course.questions[k].part === pt.id).length;
-                return n ? <span key={pt.id}>{n} {pt.label.toLowerCase()}</span> : null;
-              })
-            : <span>{ch.questionKeys.length} questions</span>}
-          <span className="ch-stars"><Star size={14} fill="#c9962f" stroke="none" /> {p.stars}/{p.maxStars}</span>
+          {lab.total > 0 && <span>{lab.solved}/{lab.total} labs</span>}
+          <span>{ch.questionKeys.length} questions</span>
+          <span><Star size={12} fill="currentColor" stroke="none" style={{ verticalAlign: -1 }} /> {p.stars}/{p.maxStars}</span>
           {missed > 0 && <span className="ch-missed">{missed} to review</span>}
         </span>
-        <Bar value={p.total ? p.done / p.total : 0} height={5} color="var(--c)" />
       </span>
-    </m.button>
+      <span className="adw-row-suffix">
+        <span className="adw-level" title={`${pct}% done`}><i style={{ width: `${pct}%` }} /></span>
+        <small>{pct}%</small>
+        <ChevronRight size={18} />
+      </span>
+    </button>
   );
 }
 
@@ -89,12 +74,12 @@ export default function Home({ g, onOpen, openPanel, onFinal }: { g: Game; onOpe
     <main className="home">
       <div className="col-main">
         <div className="home-head">
-          <h1 className="sc"><span className="prompt-mark">student@os-quest:~$</span> ls final/chapters/</h1>
+          <h1>Welcome back, {g.profile?.name}</h1>
           <p>{course.subtitle || course.tagline}</p>
         </div>
         {course.finalExam && onFinal && (
           <section className="exam-card final-card">
-            <Asset name="graduation_cap_3d.png" size={54} />
+            <span className="final-ico"><GraduationCap size={26} /></span>
             <div className="exam-card-text">
               <h2>{course.finalExam.title}</h2>
               <p>{course.finalExam.blurb}</p>
@@ -105,19 +90,21 @@ export default function Home({ g, onOpen, openPanel, onFinal }: { g: Game; onOpe
             </div>
           </section>
         )}
-        <div className="ch-grid">
+        <h4 className="adw-group-title">Chapters</h4>
+        <div className="adw-list">
           {course.chapters.map((ch, i) => <ChapterCard key={ch.id} ch={ch} i={i} g={g} onOpen={() => onOpen(ch.id)} />)}
         </div>
         {course.chapters.length === 0 && <p className="lb-empty">No chapters yet. Add JSON files to content/chapters/.</p>}
       </div>
       <aside className="side">
         <button className="card term-card" onClick={() => { openPanel('terminal'); }}>
+          <span className="mini-term-head" aria-hidden><span className="win-ctl"><span><Minus size={9} strokeWidth={3} /></span><span><Square size={7} strokeWidth={3} /></span><span className="close"><X size={9} strokeWidth={3} /></span></span><b>student@os-quest: ~</b></span>
           <span className="term-card-screen" aria-hidden>
             <span><i>student@os-quest:~$</i> pagerep lru 3 7 0 1 2 0 3</span>
             <span><i>student@os-quest:~$</i> disk scan 53 199 down 98 183 37</span>
             <span className="cursor"><i>student@os-quest:~$</i> </span>
           </span>
-          <b>Open the os shell</b>
+          <b>Open Terminal</b>
           <small>Run the page-replacement, disk-scheduling, paging and file-system simulators on your own numbers.</small>
         </button>
         <div className="card">

@@ -1,7 +1,7 @@
 'use client';
 // The IDE frame (VS Code × JetBrains): activity bar on the left, status bar at the bottom, and a dockable terminal
 // panel (Ctrl+`) that runs separate commands on the player's own copy of the database from any screen.
-import { Database, FolderTree, Moon, PanelBottom, Settings, SquareTerminal, Sun, UserRound, X } from 'lucide-react';
+import { BookOpen, ChevronLeft, Grip, HardDrive, Menu, Minus, Moon, PanelBottom, Square, Sun, Terminal as TermIcon, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { BatteryFull, Power, Volume2, Wifi } from 'lucide-react';
@@ -13,25 +13,51 @@ const Terminal = dynamic(() => import('./os/Shell'), { ssr: false, loading: () =
 
 export type ActivityId = 'home' | 'reference' | 'terminal' | 'dock' | 'profile' | 'settings';
 
+/** The Ubuntu dock: app icons with an orange dot on the running one. */
 export function ActivityBar({ active, side, dock, onPick }: { active: ActivityId | null; side: boolean; dock: boolean; onPick: (id: ActivityId) => void }) {
-  const theme = useTheme();
-  const dark = theme.shown === 'dark';
-  const Item = ({ id, label, children, on }: { id: ActivityId; label: string; children: React.ReactNode; on?: boolean }) => (
-    <button className={`ab-item ${on ?? active === id ? 'on' : ''}`} onClick={() => onPick(id)} aria-label={label} title={label}>{children}</button>
+  const App = ({ id, label, tile, children, on }: { id: ActivityId; label: string; tile: string; children: React.ReactNode; on?: boolean }) => (
+    <button className={`ab-item ${on ?? active === id ? 'on' : ''}`} onClick={() => onPick(id)} aria-label={label} title={label}>
+      <span className={`dock-tile ${tile}`}>{children}</span>
+    </button>
   );
   return (
-    <nav className="activity-bar" aria-label="Activity bar">
-      <Item id="home" label="Explorer: chapters"><FolderTree size={22} strokeWidth={1.6} /></Item>
-      <Item id="reference" label="Toggle the reference sheet (formulas, algorithms, tables)" on={side}><Database size={22} strokeWidth={1.6} /></Item>
-      <Item id="terminal" label="os shell (full screen, over the current page)"><SquareTerminal size={22} strokeWidth={1.6} /></Item>
-      <Item id="dock" label="Toggle terminal panel (Ctrl+`)" on={dock}><PanelBottom size={22} strokeWidth={1.6} /></Item>
+    <nav className="activity-bar" aria-label="Dock">
+      <App id="home" label="OS Quest: chapters" tile="t-files"><HardDrive size={26} strokeWidth={1.8} /></App>
+      <App id="terminal" label="Terminal (full screen)" tile="t-term"><span className="t-glyph">&gt;_</span></App>
+      <App id="dock" label="Terminal panel (Ctrl+`)" tile="t-panel" on={dock}><PanelBottom size={24} strokeWidth={1.8} /></App>
+      <App id="reference" label="Reference sheet" tile="t-help" on={side}><BookOpen size={24} strokeWidth={1.8} /></App>
       <span className="ab-spacer" />
-      <button className="ab-item" onClick={() => theme.setMode(dark ? 'light' : 'dark')} aria-label={dark ? 'Light theme' : 'Dark theme'} title={dark ? 'Light theme' : 'Dark theme'}>
-        {dark ? <Sun size={20} strokeWidth={1.6} /> : <Moon size={20} strokeWidth={1.6} />}
-      </button>
-      <Item id="profile" label="Profile & badges"><UserRound size={22} strokeWidth={1.6} /></Item>
-      <Item id="settings" label="Settings"><Settings size={22} strokeWidth={1.6} /></Item>
+      <App id="settings" label="Settings" tile="t-apps"><Grip size={24} strokeWidth={2} /></App>
     </nav>
+  );
+}
+
+const initials = (n?: string) => (n ?? '?').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+
+/** libadwaita header bar: back, centred title, user and menu buttons, window controls. */
+export function HeaderBar({ g, title, subtitle, onBack, onProfile, onMenu }: { g: Game; title: string; subtitle?: string; onBack?: () => void; onProfile: () => void; onMenu: () => void }) {
+  const theme = useTheme();
+  const dark = theme.shown === 'dark';
+  const lv = levelInfo(g.state.xp);
+  return (
+    <header className="adw-headerbar">
+      <div className="hb-start">
+        {onBack && <button className="hb-btn" onClick={onBack} aria-label="Back" title="Back"><ChevronLeft size={18} /></button>}
+      </div>
+      <div className="hb-title"><b>{title}</b>{subtitle && <small>{subtitle}</small>}</div>
+      <div className="hb-end">
+        <button className="hb-btn hb-user" onClick={onProfile} title={`${g.profile?.name} · level ${lv.level}, ${lv.title}`} aria-label="Profile and badges">
+          <span className="adw-avatar">{initials(g.profile?.name)}</span>
+        </button>
+        <button className="hb-btn" onClick={() => theme.setMode(dark ? 'light' : 'dark')} aria-label={dark ? 'Light style' : 'Dark style'} title={dark ? 'Light style' : 'Dark style'}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button>
+        <button className="hb-btn" onClick={onMenu} aria-label="Main menu" title="Main menu"><Menu size={16} /></button>
+        <span className="win-ctl" aria-hidden>
+          <span><Minus size={12} strokeWidth={2.5} /></span>
+          <span><Square size={9} strokeWidth={2.5} /></span>
+          <span className="close"><X size={12} strokeWidth={2.5} /></span>
+        </span>
+      </div>
+    </header>
   );
 }
 
@@ -74,11 +100,10 @@ export function TerminalDock({ user, onClose }: { user: string; onClose: () => v
   return (
     <section className="term-dock" aria-label="Terminal panel">
       <div className="term-dock-head">
-        <span className="tdh-tab on">TERMINAL</span>
-        <span className="tdh-tab">os shell</span>
+        <span className="tdh-title"><TermIcon size={14} /> student@os-quest: ~</span>
         <span className="sb-spacer" />
-        <span className="muted small">type help for the commands</span>
-        <button className="icon-btn" onClick={onClose} aria-label="Close the terminal panel" title="Close (Ctrl+`)"><X size={16} /></button>
+        <span className="tdh-hint">type help for the commands</span>
+        <button className="tdh-close" onClick={onClose} aria-label="Close the terminal panel" title="Close (Ctrl+`)"><X size={12} strokeWidth={2.5} /></button>
       </div>
       <Terminal user={user} docked />
     </section>
