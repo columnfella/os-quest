@@ -3,6 +3,8 @@
 // panel (Ctrl+`) that runs separate commands on the player's own copy of the database from any screen.
 import { Database, FolderTree, Moon, PanelBottom, Settings, SquareTerminal, Sun, UserRound, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import { useEffect, useState } from 'react';
+import { BatteryFull, Power, Volume2, Wifi } from 'lucide-react';
 import { useCourse } from '@/lib/course';
 import { levelInfo, type Game } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
@@ -30,6 +32,19 @@ export function ActivityBar({ active, side, dock, onPick }: { active: ActivityId
       <Item id="profile" label="Profile & badges"><UserRound size={22} strokeWidth={1.6} /></Item>
       <Item id="settings" label="Settings"><Settings size={22} strokeWidth={1.6} /></Item>
     </nav>
+  );
+}
+
+/** GNOME-style top bar: Activities, the clock, system indicators. */
+export function TopPanel({ onActivities }: { onActivities: () => void }) {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => { setNow(new Date()); const id = setInterval(() => setNow(new Date()), 30_000); return () => clearInterval(id); }, []);
+  return (
+    <div className="gnome-top" role="banner">
+      <button className="gt-activities" onClick={onActivities}>Activities</button>
+      <span className="gt-clock">{now ? now.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}</span>
+      <span className="gt-sys" aria-hidden><Wifi size={14} /><Volume2 size={14} /><BatteryFull size={16} /><Power size={14} /></span>
+    </div>
   );
 }
 

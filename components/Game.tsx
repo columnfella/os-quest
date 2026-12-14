@@ -17,7 +17,7 @@ import Onboarding from './Onboarding';
 import Results from './Results';
 import { BadgeToast, ProfilePanel, RenamePanel, SettingsPanel } from './Panels';
 import { Asset } from './ui';
-import { ActivityBar, StatusBar, TerminalDock, type ActivityId } from './Ide';
+import { ActivityBar, StatusBar, TerminalDock, TopPanel, type ActivityId } from './Ide';
 
 // the lab, shell and reference load only when opened, keeping the home page light
 const LabScreen = dynamic(() => import('./os/LabScreen'), { ssr: false, loading: () => <div className="onboard"><span className="spinner" aria-label="Loading exercise" /></div> });
@@ -138,6 +138,7 @@ export default function Game({ course: raw }: { course: Course }) {
           <Onboarding register={g.register} savedNames={g.savedNames} />
         ) : (
           <div className={`app ide ${dock ? 'has-dock' : ''} ${side ? 'has-side' : ''}`}>
+            <TopPanel onActivities={() => pick('home')} />
             <ActivityBar active={activity} side={side} dock={dock} onPick={pick} />
             {side && (
               <aside className="side-panel" aria-label="Reference sheet">

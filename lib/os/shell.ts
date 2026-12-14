@@ -8,6 +8,7 @@ export const HELP = `OS Quest shell: every command runs the same simulator the O
 Sizes accept 4096, 4K, 4KB, 2^12. Lists: spaces or commas.
 
  Main memory (ch. 9)
+  reloc <base> <limit> <addrs…>              relocation + limit check
   translate <pagesize> <addr> <f0,f1,…>     logical → physical (use - for an invalid page)
   bits <logical> <physical> <pagesize> [pte]  address bits and page-table size
   twolevel <addrbits> <pagesize> <pte>        two-level page table split
@@ -72,6 +73,10 @@ export function shell(line: string): string {
       const algo = (a[0] ?? '').toUpperCase() as sim.PageAlgo;
       if (!['FIFO', 'OPT', 'LRU', 'LFU', 'MFU', 'CLOCK'].includes(algo)) throw new Error('algorithm: fifo, opt, lru, lfu, mfu or clock');
       return pagerepTable(algo, n(a[1]), list(a.slice(2)));
+    }
+    case 'reloc': {
+      const base = n(a[0]), limit = n(a[1]), addrs = list(a.slice(2));
+      return sim.relocate(base, limit, addrs).map((p, i) => `${addrs[i]} → ${p < 0 ? 'trap (≥ limit)' : p}`).join('\n');
     }
     case 'translate': return run({ kind: 'translate', pageSize: n(a[0]), addr: n(a[1]), table: (a[2] ?? '').split(',').filter(Boolean).map((x) => (x === '-' ? null : n(x))) });
     case 'bits': return run({ kind: 'paging-bits', logical: n(a[0]), physical: n(a[1]), pageSize: n(a[2]), entry: a[3] ? n(a[3]) : 4 });

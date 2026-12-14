@@ -89,7 +89,7 @@ export default function Home({ g, onOpen, openPanel, onFinal }: { g: Game; onOpe
     <main className="home">
       <div className="col-main">
         <div className="home-head">
-          <h1 className="sc"><span className="prompt-mark">$</span> ls ~/final/chapters</h1>
+          <h1 className="sc"><span className="prompt-mark">student@os-quest:~$</span> ls final/chapters/</h1>
           <p>{course.subtitle || course.tagline}</p>
         </div>
         {course.finalExam && onFinal && (
@@ -113,9 +113,9 @@ export default function Home({ g, onOpen, openPanel, onFinal }: { g: Game; onOpe
       <aside className="side">
         <button className="card term-card" onClick={() => { openPanel('terminal'); }}>
           <span className="term-card-screen" aria-hidden>
-            <span><i>os&gt;</i> pagerep lru 3 7 0 1 2 0 3</span>
-            <span><i>os&gt;</i> disk scan 53 199 down 98 183 37</span>
-            <span className="cursor"><i>os&gt;</i> </span>
+            <span><i>student@os-quest:~$</i> pagerep lru 3 7 0 1 2 0 3</span>
+            <span><i>student@os-quest:~$</i> disk scan 53 199 down 98 183 37</span>
+            <span className="cursor"><i>student@os-quest:~$</i> </span>
           </span>
           <b>Open the os shell</b>
           <small>Run the page-replacement, disk-scheduling, paging and file-system simulators on your own numbers.</small>

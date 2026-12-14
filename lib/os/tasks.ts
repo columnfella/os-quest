@@ -4,6 +4,7 @@
 import * as sim from './sim.ts';
 
 export type Task =
+  | { kind: 'computed'; answers: Record<string, Value>; steps: string[]; command: string; show?: Task } // mock-exam generators (lib/os/mock.ts)
   | { kind: 'pagerep'; algo: sim.PageAlgo; frames: number; refs: number[] }
   | { kind: 'translate'; pageSize: number; addr: number; table: (number | null)[] }
   | { kind: 'paging-bits'; logical: number; physical: number; pageSize: number; entry?: number }
@@ -42,6 +43,7 @@ export const bytes = (n: number) => {
 
 export function solve(t: Task): Solved {
   switch (t.kind) {
+    case 'computed': return { answers: t.answers, steps: t.steps, command: t.command };
     case 'pagerep': {
       const r = sim.pageReplace(t.algo, t.frames, t.refs);
       return {

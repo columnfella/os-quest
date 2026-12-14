@@ -2,11 +2,12 @@
 // One OS Lab exercise, LeetCode style: the problem and hints on the left; your answers on the right. Check compares
 // every field with what the real algorithm computes (lib/os/tasks.ts), then shows the diagram of each step and the
 // worked solution with the actual numbers. Nothing is revealed before you try.
-import { ArrowLeft, ChevronLeft, ChevronRight, Lightbulb, Send, SquareTerminal } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Dices, Lightbulb, Send, SquareTerminal } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { labKey, loadLabs, useCourse, type Chapter, type LabExercise, type LabMeta } from '@/lib/course';
 import { check, show, type FieldResult } from '@/lib/os/grade';
 import { solve } from '@/lib/os/tasks';
+import { mockById, rng } from '@/lib/os/mock';
 import type { Game } from '@/lib/store';
 import { Btn } from '../ui';
 import { DiffPill } from './LabList';
@@ -19,7 +20,9 @@ const starsFor = (checks: number, hints: number) => (checks <= 1 && hints === 0 
 
 export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Game; chapter: Chapter; meta: LabMeta; onExit: () => void; onOpen: (l: LabMeta) => void }) {
   const course = useCourse();
-  const [ex, setEx] = useState<LabExercise | null>(null);
+  const [base, setEx] = useState<LabExercise | null>(null);
+  const [seed, setSeed] = useState(0); // 0 = the mock's own numbers; otherwise a generated variant
+  const ex = useMemo(() => { if (!base || !base.mock || !seed) return base; const g = mockById(base.mock); return g ? { ...base, ...g.make(rng(seed)) } : base; }, [base, seed]);
   const [loadErr, setLoadErr] = useState(false);
   const key = labKey(chapter.id, meta.id);
   const user = g.profile?.name.toLowerCase() ?? 'anon';
@@ -36,7 +39,7 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
 
   useEffect(() => {
     let alive = true;
-    setEx(null); setResults(null); setChecks(0); setHintsShown(0); setReveal(false); setLeft('problem');
+    setEx(null); setSeed(0); setResults(null); setChecks(0); setHintsShown(0); setReveal(false); setLeft('problem');
     loadLabs(chapter.id).then((all) => {
       if (!alive) return;
       const e = all[key];
@@ -92,7 +95,13 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
           {!ex || !sol ? <span className="spinner" /> : left === 'problem' ? (
             <div className="lab-desc">
               <h1>{idx + 1}. {ex.title}</h1>
-              <div className="lab-tags"><DiffPill k={ex.difficulty} /><span className="tag">{ex.section}</span>{solved && <span className="tag ok">Solved {'★'.repeat(prog?.stars ?? 0)}</span>}</div>
+              <div className="lab-tags"><DiffPill k={ex.difficulty} /><span className="tag">{ex.section}</span>{ex.source && <span className="tag">{seed ? `variant of ${ex.source}` : ex.source}</span>}{solved && <span className="tag ok">Solved {'★'.repeat(prog?.stars ?? 0)}</span>}</div>
+              {ex.mock && (
+                <div className="variant-row">
+                  <Btn variant="secondary" onClick={() => { setSeed(Date.now() % 2147483647 || 1); setInputs({}); setResults(null); setChecks(0); setReveal(false); }}><Dices size={16} /> New numbers</Btn>
+                  {seed !== 0 && <button className="link-btn" onClick={() => { setSeed(0); setInputs({}); setResults(null); setChecks(0); }}>Back to the mock's numbers</button>}
+                </div>
+              )}
               <Prose text={ex.prompt} />
               {ex.hints.length > 0 && (
                 <div className="lab-hints">

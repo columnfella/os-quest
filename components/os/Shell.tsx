@@ -7,7 +7,7 @@ import { HELP, shell } from '@/lib/os/shell';
 import { Btn } from '../ui';
 
 type Line = { kind: 'input' | 'out' | 'error' | 'info'; text: string };
-const PROMPT = 'os> ';
+const PROMPT = 'student@os-quest:~$ ';
 
 export function Shell({ user, onBack, docked }: { user: string; onBack?: () => void; docked?: boolean }) {
   const [lines, setLines] = useState<Line[]>([{ kind: 'info', text: 'OS Quest shell. Every command runs the same simulators the OS Lab grades with.\nType help for the commands. Try: pagerep lru 3 7 0 1 2 0 3 0 4 2 3 0 3 2' }]);
@@ -49,7 +49,7 @@ export function Shell({ user, onBack, docked }: { user: string; onBack?: () => v
       {!docked && (
         <div className="term-top">
           {onBack && <button className="back-btn" onClick={onBack}><ArrowLeft size={18} strokeWidth={3} /> Close</button>}
-          <h1>os shell <small>simulators</small></h1>
+          <h1>Terminal <small>student@os-quest: ~</small></h1>
           <span className="term-tools"><Btn variant="secondary" onClick={() => setLines([])}><Eraser size={16} /> Clear</Btn></span>
         </div>
       )}

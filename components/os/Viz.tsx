@@ -96,6 +96,7 @@ function Bits({ fields }: { fields: { label: string; bits: number; value?: numbe
 
 export function Diagram({ task }: { task: Task }) {
   switch (task.kind) {
+    case 'computed': return task.show ? <Diagram task={task.show} /> : null;
     case 'pagerep': return <PageTable algo={task.algo} frames={task.frames} refs={task.refs} />;
     case 'disk': return <DiskPath algo={task.algo} head={task.head} queue={task.queue} max={task.max} dir={task.dir} />;
     case 'alloc': return <AllocBars fit={task.fit} holes={task.holes} requests={task.requests} />;

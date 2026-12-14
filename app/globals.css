@@ -2333,3 +2333,77 @@ code { background: var(--ide-panel-2); color: var(--ink); border-radius: 3px; }
 .erd-zoom .icon-btn { width: 26px; height: 26px; border: 1px solid var(--line); }
 .erd-zoom .link-btn { padding: 2px 6px; font-size: 12.5px; }
 .erd-fk path { stroke-linejoin: round; }
+.variant-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* =====================================================================================================
+   UBUNTU LAYER (OS Quest only; kept last): GNOME/Yaru look. Aubergine and Ubuntu orange, Ubuntu fonts, a GNOME
+   top bar, the Ubuntu dock on the left, libadwaita-style rounded windows, GNOME Terminal colours.
+   ===================================================================================================== */
+:root {
+  --ub-orange: #e95420; --ub-orange-hi: #f06a3a; --ub-aubergine: #2c001e; --ub-aub-2: #300a24; --ub-purple: #77216f;
+  --ide-accent: var(--ub-orange); --ide-accent-hi: var(--ub-orange-hi); --ide-status: #3d0c33;
+  --ide-editor: #ffffff; --ide-panel: #fafafa; --ide-panel-2: #ebebeb; --ide-hover: #e6e6e6; --ide-sel: #fcd8ca;
+  --cyan: var(--ub-orange); --cyan-hi: var(--ub-orange-hi); --cyan-dark: #c34113; --cyan-soft: rgba(233, 84, 32, 0.12); --k: var(--ub-orange);
+  --bg-c: #f2f2f2; --surface: #ffffff; --card: #ffffff; --line: #dcdcdc; --line-2: #c4c4c4; --ink: #3d3d3d; --muted: #6f6f6f;
+  --radius: 12px;
+  --display: var(--font-display), 'Ubuntu', sans-serif;
+  --term-bg: #300a24; --term-ink: #ffffff; --term-prompt: #8ae234; --term-err: #ef2929; --term-notice: #fce94f; --term-tag: #ad7fa8;
+  --gtop: 28px;
+}
+:root[data-theme='dark'] {
+  --ide-editor: #242424; --ide-panel: #303030; --ide-panel-2: #383838; --ide-hover: #3a3a3a; --ide-sel: #5a2a19;
+  --bg-c: #1e1e1e; --surface: #2d2d2d; --card: #2d2d2d; --card-2: #262626; --line: #3d3d3d; --line-2: #4d4d4d; --ink: #f2f2f2; --muted: #a8a8a8;
+  --cyan: #f37c4e; --cyan-hi: #f58f68; --cyan-soft: rgba(233, 84, 32, 0.2);
+}
+body, :root[data-theme='dark'] body { font-family: var(--font-body), 'Ubuntu', sans-serif; }
+body::before { background: linear-gradient(135deg, rgba(233, 84, 32, 0.06), transparent 40%), var(--bg-c) !important; }
+:root[data-theme='dark'] body::before { background: radial-gradient(ellipse at 80% 0%, rgba(119, 33, 111, 0.35), transparent 55%), radial-gradient(ellipse at 0% 100%, rgba(233, 84, 32, 0.18), transparent 50%), #1e1e1e !important; }
+h1, h2, h3, h4, .sc { font-family: var(--font-display), 'Ubuntu', sans-serif; font-weight: 500; }
+
+/* GNOME top bar */
+.gnome-top { position: fixed; top: 0; left: 0; right: 0; height: var(--gtop); z-index: 45; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; background: #000; color: #fff; font: 500 13px var(--font-body), 'Ubuntu', sans-serif; }
+.gt-activities { border: 0; background: none; color: #fff; padding: 3px 10px; border-radius: 99px; font: inherit; }
+.gt-activities:hover { background: rgba(255, 255, 255, 0.15); }
+.gt-clock { position: absolute; left: 50%; transform: translateX(-50%); }
+.gt-sys { display: inline-flex; gap: 10px; align-items: center; padding-right: 4px; }
+.app.ide { padding-top: var(--gtop); }
+.top-stack { top: var(--gtop); }
+
+/* Ubuntu dock */
+.activity-bar { top: var(--gtop); width: 56px; padding: 6px 0; background: rgba(23, 23, 23, 0.92); border-right: 0; gap: 4px; }
+:root:not([data-theme='dark']) .activity-bar { background: rgba(30, 30, 30, 0.88); }
+.ab-item { width: 46px; height: 46px; margin: 0 auto; border-radius: 12px; color: #e6e6e6; }
+.ab-item:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.ab-item.on { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.ab-item.on::before { left: -5px; top: 50%; bottom: auto; width: 4px; height: 4px; border-radius: 50%; transform: translateY(-50%); background: var(--ub-orange); }
+:root { --ab: 56px; }
+.side-panel, .term-overlay { top: var(--gtop); }
+
+/* bottom bar: a quiet panel */
+.status-bar { background: var(--ub-aub-2); font-family: var(--font-body), 'Ubuntu', sans-serif; }
+
+/* libadwaita-ish windows */
+.card, .ch-card, .exam-card, .learn-card, .lab-table, .lab-left, .lab-editor, .lab-out, .modal, .ch-hero, .venn, .osv, .ref details { border-radius: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 14px rgba(0, 0, 0, 0.06); }
+.lab-tabs { border-radius: 12px 12px 0 0; }
+.btn3d { border-radius: 8px; font-family: var(--font-body), 'Ubuntu', sans-serif; }
+.btn-primary, .btn-gold, .btn-blue { background: var(--ub-orange); }
+.btn-primary:hover:not(:disabled), .btn-gold:hover:not(:disabled), .btn-blue:hover:not(:disabled) { background: var(--ub-orange-hi); }
+.ch-card { border-top: 0; }
+.ch-card::before { content: ''; display: block; height: 4px; margin: -1px -1px 0; border-radius: 12px 12px 0 0; background: var(--c); }
+.home-head h1 { font: 400 22px var(--font-mono), 'Ubuntu Mono', monospace; }
+.prompt-mark { color: #4e9a06; font-weight: 700; }
+:root[data-theme='dark'] .prompt-mark { color: var(--term-prompt); }
+
+/* GNOME Terminal */
+.terminal, .term-dock, .term-card-screen, .onboard-psql { background: var(--term-bg) !important; color: var(--term-ink); }
+.terminal { border-radius: 0 0 12px 12px; border: 0; font-size: 15px; }
+.terminal pre, .t-field, .t-prompt { font-family: var(--font-mono), 'Ubuntu Mono', monospace; font-size: 15px; }
+.t-prompt { color: var(--term-prompt); }
+.term-top { background: var(--ide-panel-2); border-radius: 12px 12px 0 0; padding: 6px 10px; margin-bottom: -10px; }
+.term-top h1 { font-size: 15px; text-align: center; }
+.term-dock-head { background: #2b2b2b; color: #fff; }
+.term-dock-head .tdh-tab { color: #ccc; }
+.term-dock-head .tdh-tab.on { color: #fff; border-bottom-color: var(--ub-orange); }
+.prose-code, .psql-out pre, pre.out-table { font-family: var(--font-mono), 'Ubuntu Mono', monospace; font-size: 14.5px; }
+code { font-family: var(--font-mono), 'Ubuntu Mono', monospace; }
+.diff-pill { border-radius: 99px; }

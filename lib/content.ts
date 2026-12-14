@@ -5,6 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import { ICONS } from '@/components/AssetIcons';
+import { mockById } from './os/mock';
 import type { LabExercise, LabMeta, Chapter, Coach, Concept, Course, FinalExam, FinalSection, Diagram, DiagramNode, Exam, QuizPrep, QuizStep, Part, QuestionMeta, Difficulty, Hint, Lesson, Pair, Question, Section } from './course';
 
 const ROOT = path.join(process.cwd(), 'content');
@@ -330,6 +331,13 @@ function readCourse(): FullCourse {
       if (!isObj(rl)) return issues.push(`${lw}: not an object, skipped`);
       const lid = slug(str(rl.id) || String(i + 1));
       if (labSeen.has(lid)) return issues.push(`${lw}: duplicate id "${lid}", skipped`);
+      // a mock-exam lab: the generator supplies title, prompt, task and answers (with the mock's own numbers)
+      const gen = str(rl.mock) ? mockById(str(rl.mock)) : undefined;
+      if (str(rl.mock) && !gen) return issues.push(`${lw}: unknown mock generator "${str(rl.mock)}", skipped`);
+      if (gen) {
+        const made = gen.make(null);
+        Object.assign(rl, { title: str(rl.title) || gen.title, prompt: made.prompt, task: made.task, ask: made.ask, explanation: str(rl.explanation) || made.explanation, difficulty: rl.difficulty ?? gen.difficulty });
+      }
       if (!str(rl.title) || !text(rl.prompt)) return issues.push(`${lw}: needs "title" and "prompt", skipped`);
       labSeen.add(lid);
       const meta: LabMeta = { key: `lab:${id}/${lid}`, id: lid, chapterId: id, title: str(rl.title), section: str(rl.section, 'Exercises'), difficulty: normDiff(rl.difficulty, lw) };
@@ -346,6 +354,7 @@ function readCourse(): FullCourse {
         ask,
         hints: (Array.isArray(rl.hints) ? rl.hints : rl.hint ? [rl.hint] : []).map((h) => text(h)).filter(Boolean),
         explanation: text(rl.explanation),
+        ...(gen ? { mock: gen.id, source: gen.source } : {}),
       };
     });
     const labSections = (Array.isArray(ch.labSections) ? ch.labSections : []).filter(isObj).map((x) => ({ name: str(x.name), blurb: str(x.blurb) })).filter((x) => x.name);

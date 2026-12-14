@@ -74,6 +74,8 @@ export type LabExercise = LabMeta & {
   ask: import('./os/grade').Ask[]; // fields to fill in, in order
   hints: string[];
   explanation: string;
+  mock?: string; // id of a generator in lib/os/mock.ts: the lab can be re-drawn with new numbers
+  source?: string; // e.g. "Mock V3 Q1"
 };
 /** Progress id of a lab in GameState.lessons. */
 export const labKey = (chapterId: string, id: string) => `lab:${chapterId}/${id}`;
