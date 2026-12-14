@@ -8,6 +8,7 @@ React 19, TypeScript), with an Ubuntu/GNOME look.
   simulators. **New numbers** draws a variant, like the final will. After checking, a diagram shows every step
   (frame table, disk head path, memory bars, address bits, RAID stripes). Plus more practice per chapter.
 - **Mock final exam**: 20 multiple-choice questions, 1 h 50, drawn from the mock-exam questions of each chapter.
+- **Learn**: 14 interactive lessons following the os-book.com slides (ch. 9, 10, 11, 14), each with a live simulator, the slide examples and practice questions.
 - **Quiz, key concepts, cheat sheets, match games** per chapter.
 - **Terminal** (Ctrl+` or the dock): `pagerep`, `disk`, `translate`, `reloc`, `eat`, `raid`, `inode`… run the same
   simulators on your own numbers. `help` lists them.

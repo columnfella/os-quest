@@ -2567,3 +2567,53 @@ code, .prose-code, pre.out-table { font-family: var(--font-mono), 'Ubuntu Mono',
 .sec-head > *:first-child:not(h2):not(h3) { display: none; }
 .sec-head h2::before, .sec-head h3::before, .sec-head::after { display: none !important; content: none !important; }
 .ch-hero-art, .ch-hero-art * { transform: none !important; rotate: none !important; }
+
+/* ---- OS lessons (lessons/os/*) -------------------------------------------------------------------- */
+.os-membar { position: relative; height: 34px; margin: 12px 0 4px; border-radius: 8px; background: var(--btn); box-shadow: inset 0 0 0 1px var(--cardline); overflow: hidden; }
+.os-mem-proc { position: absolute; top: 0; bottom: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--ub-orange) 30%, transparent); border-left: 2px solid var(--ub-orange); border-right: 2px solid var(--ub-orange); font-size: 12px; font-weight: 700; color: var(--fg); }
+.os-mem-ptr { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: #3584e4; }
+.os-steps { margin: 6px 0 0 20px; display: flex; flex-direction: column; gap: 6px; }
+.os-steps li { padding-left: 4px; }
+.os-refs { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 12px; font: 14px var(--font-mono), monospace; }
+.os-refs span { width: 26px; height: 28px; display: grid; place-items: center; border-radius: 6px; background: var(--btn); color: var(--fg-dim); }
+.os-refs span.in { background: var(--ub-orange); color: #fff; font-weight: 700; }
+.os-buddy { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; }
+.os-buddy span { height: 26px; display: grid; place-items: center; border-radius: 6px; background: var(--btn); font-size: 12px; font-weight: 700; color: var(--fg-dim); }
+.os-buddy span.on { background: var(--ub-orange); color: #fff; }
+.os-split { display: flex; height: 30px; margin: 12px 0; border-radius: 8px; overflow: hidden; font-size: 11.5px; font-weight: 700; color: #fff; }
+.os-split span { display: grid; place-items: center; min-width: 54px; white-space: nowrap; }
+.os-split .k-seek { background: #e95420; } .os-split .k-latency { background: #77216f; } .os-split .k-transfer { background: #3584e4; } .os-split .k-ctrl { background: #5e5c64; }
+.os-parity { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px; }
+.os-parity label { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px; border-radius: 10px; background: var(--btn); font-weight: 700; font-size: 13px; }
+.os-parity input, .os-parity output { width: 64px; height: 32px; border: 0; border-radius: 6px; background: var(--view); color: var(--fg); text-align: center; font: 15px var(--font-mono), monospace; display: grid; place-items: center; }
+.os-parity label.par { background: #77216f; color: #fff; }
+.os-parity label.par output { background: rgba(255, 255, 255, 0.15); color: #fff; }
+.os-parity small { font: 11px var(--font-mono), monospace; opacity: 0.8; }
+.os-bits { display: flex; flex-wrap: wrap; gap: 3px; margin: 12px 0; }
+.os-bits button { width: 26px; height: 28px; border: 0; border-radius: 6px; background: var(--btn); color: var(--fg-dim); font: 14px var(--font-mono), monospace; cursor: pointer; }
+.os-bits button.free { background: color-mix(in srgb, #2ec27e 25%, transparent); color: var(--fg); }
+.os-bits button.first { background: #2ec27e; color: #fff; font-weight: 700; }
+.stat-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+/* lessons in the Ubuntu look: GNOME linked toggle buttons, orange current step, flat panels */
+.seg { border: 0 !important; border-radius: 8px !important; background: var(--btn) !important; padding: 3px !important; gap: 2px !important; box-shadow: none !important; }
+.seg button { border: 0 !important; border-radius: 6px !important; background: transparent !important; color: var(--fg) !important; min-height: 32px !important; font-weight: 500 !important; }
+.seg button:hover { background: var(--btn-hover) !important; }
+.seg button.on { background: var(--ub-orange) !important; color: #fff !important; font-weight: 700 !important; }
+.presets button { border: 0 !important; border-radius: 99px !important; background: var(--btn) !important; color: var(--fg) !important; }
+.presets button.on, .presets button[aria-pressed='true'] { background: var(--ub-orange) !important; color: #fff !important; }
+.step { border: 0 !important; border-radius: 8px !important; background: var(--btn) !important; color: var(--fg-dim) !important; box-shadow: none !important; }
+.step.seen { background: color-mix(in srgb, #2ec27e 18%, transparent) !important; color: var(--fg) !important; }
+.step.cur { background: var(--ub-orange) !important; color: #fff !important; }
+.step .step-n { background: rgba(255, 255, 255, 0.2) !important; border: 0 !important; }
+.viz { border: 0 !important; border-radius: 12px !important; background: var(--cardbg) !important; box-shadow: var(--sh) !important; overflow: hidden; }
+.viz-head { border-bottom: 1px solid var(--cardline) !important; background: transparent !important; }
+.viz::before { display: none !important; }
+.viz-try { background: var(--card-2) !important; border: 0 !important; border-top: 1px solid var(--cardline) !important; }
+.slider input[type='range'] { accent-color: var(--ub-orange); }
+.slider input[type='range']::-webkit-slider-thumb { background: #fff; border: 1px solid var(--line-2); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+.slider input[type='range'] { --k: var(--ub-orange); --cyan: var(--ub-orange); }
+.lstat { border: 0 !important; border-radius: 10px !important; background: var(--btn) !important; box-shadow: none !important; }
+.lblock, .callout, .worked, .fx, .expand { border-radius: 12px !important; }
+.learn-foot { background: var(--hb) !important; border-top: 1px solid var(--hb-line) !important; backdrop-filter: none !important; }
+.learn-title small, .stage-lead small { letter-spacing: 0 !important; }
