@@ -18,7 +18,10 @@ type LeftTab = 'problem' | 'solution';
 /** Stars: 3 = all right on the first check without hints, 2 = within three checks and at most one hint, else 1. */
 const starsFor = (checks: number, hints: number) => (checks <= 1 && hints === 0 ? 3 : checks <= 3 && hints <= 1 ? 2 : 1);
 
-export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Game; chapter: Chapter; meta: LabMeta; onExit: () => void; onOpen: (l: LabMeta) => void }) {
+/** Mock-final paper mode: prev/next follow the paper; `fresh` opens every problem with new numbers. */
+export type Paper = { sequence: LabMeta[]; label: string; fresh: boolean };
+
+export default function LabScreen({ g, chapter, meta, onExit, onOpen, paper }: { g: Game; chapter: Chapter; meta: LabMeta; onExit: () => void; onOpen: (l: LabMeta) => void; paper?: Paper }) {
   const course = useCourse();
   const [base, setEx] = useState<LabExercise | null>(null);
   const [seed, setSeed] = useState(0); // 0 = the mock's own numbers; otherwise a generated variant
@@ -45,9 +48,11 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
       const e = all[key];
       if (!e) { setLoadErr(true); return; }
       setEx(e);
+      if (paper?.fresh && e.mock) { setSeed(Date.now() % 2147483647 || 1); setInputs({}); return; }
       try { setInputs(JSON.parse(localStorage.getItem(DKEY) || '{}')); } catch { setInputs({}); }
     }).catch(() => alive && setLoadErr(true));
     return () => { alive = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapter.id, key, DKEY]);
   useEffect(() => { try { if (ex) localStorage.setItem(DKEY, JSON.stringify(inputs)); } catch { /* noop */ } }, [inputs, DKEY, ex]);
 
@@ -69,8 +74,9 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
     });
   };
 
-  const idx = chapter.labs.findIndex((l) => l.id === meta.id);
-  const prev = chapter.labs[idx - 1], next = chapter.labs[idx + 1];
+  const list = paper?.sequence ?? chapter.labs;
+  const idx = list.findIndex((l) => l.key === meta.key);
+  const prev = list[idx - 1], next = list[idx + 1];
   const allOk = !!results && results.every((r) => r.ok);
   const canSee = solved || reveal || allOk;
 
@@ -79,10 +85,10 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
   return (
     <main className="lab" style={{ ['--c' as string]: chapter.color }}>
       <div className="lab-top">
-        <button className="back-btn" onClick={onExit}><ArrowLeft size={18} strokeWidth={3} /> {chapter.title}</button>
+        <button className="back-btn" onClick={onExit}><ArrowLeft size={18} strokeWidth={3} /> {paper ? paper.label : chapter.title}</button>
         <span className="lab-nav">
           <button className="icon-btn" disabled={!prev} onClick={() => prev && onOpen(prev)} aria-label="Previous exercise" title={prev?.title}><ChevronLeft size={20} /></button>
-          <span className="muted small">{idx + 1} / {chapter.labs.length}</span>
+          <span className="muted small">{paper ? `${paper.label} · ` : ''}{idx + 1} / {list.length}</span>
           <button className="icon-btn" disabled={!next} onClick={() => next && onOpen(next)} aria-label="Next exercise" title={next?.title}><ChevronRight size={20} /></button>
         </span>
       </div>

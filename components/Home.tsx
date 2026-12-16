@@ -66,7 +66,7 @@ function ChapterCard({ ch, g, onOpen }: { ch: Chapter; i: number; g: Game; onOpe
   );
 }
 
-export default function Home({ g, onOpen, openPanel, onFinal }: { g: Game; onOpen: (chapterId: string) => void; openPanel: (p: PanelId) => void; onFinal?: () => void }) {
+export default function Home({ g, onOpen, openPanel, onFinal, onMock }: { g: Game; onOpen: (chapterId: string) => void; openPanel: (p: PanelId) => void; onFinal?: () => void; onMock?: () => void }) {
   const course = useCourse();
   const s = g.state;
   const totalDone = course.allLessons.filter((l) => s.lessons[l.id]?.done).length;
@@ -87,6 +87,7 @@ export default function Home({ g, onOpen, openPanel, onFinal }: { g: Game; onOpe
             </div>
             <div className="exam-card-actions">
               <Btn variant="primary" onClick={() => { onFinal(); }}><GraduationCap size={18} /> Start final exam</Btn>
+              {onMock && <Btn variant="secondary" onClick={onMock} title="Mock V3 / V4 calculation questions in exam order, with new numbers"><GraduationCap size={18} /> Mock final papers</Btn>}
             </div>
           </section>
         )}

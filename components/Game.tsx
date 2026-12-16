@@ -20,6 +20,8 @@ import { Asset } from './ui';
 import { ActivityBar, HeaderBar, TerminalDock, TopPanel, type ActivityId } from './Ide';
 
 // the lab, shell and reference load only when opened, keeping the home page light
+import type { Paper } from './os/LabScreen';
+const MockPaper = dynamic(() => import('./os/MockPaper'), { ssr: false });
 const LabScreen = dynamic(() => import('./os/LabScreen'), { ssr: false, loading: () => <div className="onboard"><span className="spinner" aria-label="Loading exercise" /></div> });
 const DbReference = dynamic(() => import('./os/Reference').then((x) => x.Reference), { ssr: false, loading: () => <p className="out-empty"><span className="spinner small" /> Loading the reference…</p> });
 const Terminal = dynamic(() => import('./os/Shell'), { ssr: false, loading: () => <div className="onboard"><span className="spinner" aria-label="Loading terminal" /></div> });
@@ -60,7 +62,8 @@ type Screen =
   | { v: 'final' }
   | { v: 'evaluate'; chapterId: string }
   | { v: 'results'; lesson: L; r: LessonResult }
-  | { v: 'lab'; chapterId: string; lab: LabMeta };
+  | { v: 'lab'; chapterId: string; lab: LabMeta; paper?: Paper }
+  | { v: 'mock' };
 
 export type PanelId = 'profile' | 'settings' | 'calc' | 'rename' | 'terminal';
 
@@ -162,7 +165,7 @@ export default function Game({ course: raw }: { course: Course }) {
             <AnimatePresence mode="wait">
               {screen.v === 'home' && (
                 <m.div key="home" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.18 }}>
-                  <Home g={g} onOpen={(id) => go({ v: 'chapter', id })} openPanel={openPanel} onFinal={() => go({ v: 'final' })} />
+                  <Home g={g} onOpen={(id) => go({ v: 'chapter', id })} openPanel={openPanel} onFinal={() => go({ v: 'final' })} onMock={() => go({ v: 'mock' })} />
                 </m.div>
               )}
               {screen.v === 'chapter' && (
@@ -172,7 +175,14 @@ export default function Game({ course: raw }: { course: Course }) {
               )}
               {screen.v === 'lab' && course.chapterMap[screen.chapterId] && (
                 <m.div key={'lab' + screen.lab.key} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
-                  <LabScreen g={g} chapter={course.chapterMap[screen.chapterId]} meta={screen.lab} onExit={() => go({ v: 'chapter', id: screen.chapterId })} onOpen={(lab) => go({ v: 'lab', chapterId: screen.chapterId, lab })} />
+                  <LabScreen g={g} chapter={course.chapterMap[screen.chapterId]} meta={screen.lab} paper={screen.paper}
+                    onExit={() => go(screen.paper ? { v: 'mock' } : { v: 'chapter', id: screen.chapterId })}
+                    onOpen={(lab) => go({ v: 'lab', chapterId: lab.chapterId, lab, paper: screen.paper })} />
+                </m.div>
+              )}
+              {screen.v === 'mock' && (
+                <m.div key="mock" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+                  <MockPaper g={g} onExit={() => go({ v: 'home' })} onOpen={(lab, paper) => go({ v: 'lab', chapterId: lab.chapterId, lab, paper })} />
                 </m.div>
               )}
               {screen.v === 'evaluate' && course.chapterMap[screen.chapterId] && (

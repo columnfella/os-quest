@@ -2626,3 +2626,13 @@ code, .prose-code, pre.out-table { font-family: var(--font-mono), 'Ubuntu Mono',
 .unlock-card input { width: 100%; padding: 10px 12px; border: 1px solid #d0cfd4; border-radius: 8px; font-size: 15px; }
 .unlock-card button { width: 100%; padding: 10px; border: 0; border-radius: 8px; background: #e95420; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
 .unlock-card .unlock-bad { color: #c01c28; font-weight: 700; }
+
+/* ---------- mock final papers ---------- */
+.mock-paper { display: flex; flex-direction: column; gap: 14px; max-width: 980px; margin: 0 auto; width: 100%; }
+.mock-paper .card { padding: 18px 20px; }
+.mp-head h1 { font-size: 22px; margin: 0 0 6px; }
+.mp-controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.mp-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; margin-top: 6px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; cursor: pointer; text-align: left; font: inherit; }
+.mp-row:hover { border-color: #e95420; }
+.mp-q { font-weight: 800; min-width: 34px; color: #e95420; }
+.mp-title { flex: 1; font-weight: 600; }
