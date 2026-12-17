@@ -2,13 +2,16 @@
 // One OS Lab exercise, LeetCode style: the problem and hints on the left; your answers on the right. Check compares
 // every field with what the real algorithm computes (lib/os/tasks.ts), then shows the diagram of each step and the
 // worked solution with the actual numbers. Nothing is revealed before you try.
-import { ArrowLeft, ChevronLeft, ChevronRight, Dices, Lightbulb, Send, SquareTerminal } from 'lucide-react';
+import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, Dices, Lightbulb, Send, SquareTerminal } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { labKey, loadLabs, useCourse, type Chapter, type LabExercise, type LabMeta } from '@/lib/course';
 import { check, show, type FieldResult } from '@/lib/os/grade';
 import { solve } from '@/lib/os/tasks';
 import { mockById, rng } from '@/lib/os/mock';
 import type { Game } from '@/lib/store';
+import type { LearnLesson } from '@/lib/learn';
+import { learnLessons } from '@/lessons';
+import { lessonForLab } from '@/lib/os/labLessons';
 import { Btn } from '../ui';
 import { DiffPill } from './LabList';
 import { Prose } from './common';
@@ -21,7 +24,9 @@ const starsFor = (checks: number, hints: number) => (checks <= 1 && hints === 0 
 /** Mock-final paper mode: prev/next follow the paper; `fresh` opens every problem with new numbers. */
 export type Paper = { sequence: LabMeta[]; label: string; fresh: boolean };
 
-export default function LabScreen({ g, chapter, meta, onExit, onOpen, paper }: { g: Game; chapter: Chapter; meta: LabMeta; onExit: () => void; onOpen: (l: LabMeta) => void; paper?: Paper }) {
+export default function LabScreen({ g, chapter, meta, onExit, onOpen, paper, onLearn }: { g: Game; chapter: Chapter; meta: LabMeta; onExit: () => void; onOpen: (l: LabMeta) => void; paper?: Paper; onLearn?: (l: LearnLesson) => void }) {
+  const lesson = useMemo(() => { const slug = lessonForLab(meta.id); return slug ? learnLessons(chapter.id).find((x) => x.id.endsWith('/' + slug)) : undefined; }, [meta.id, chapter.id]);
+  const lessonDone = !!(lesson && g.state.lessons[lesson.id]?.done);
   const course = useCourse();
   const [base, setEx] = useState<LabExercise | null>(null);
   const [seed, setSeed] = useState(0); // 0 = the mock's own numbers; otherwise a generated variant
@@ -102,6 +107,11 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen, paper }: {
             <div className="lab-desc">
               <h1>{idx + 1}. {ex.title}</h1>
               <div className="lab-tags"><DiffPill k={ex.difficulty} /><span className="tag">{ex.section}</span>{ex.source && <span className="tag">{seed ? `variant of ${ex.source}` : ex.source}</span>}{solved && <span className="tag ok">Solved {'★'.repeat(prog?.stars ?? 0)}</span>}</div>
+              {lesson && onLearn && (
+                <button className={`learn-first ${lessonDone ? 'done' : ''}`} onClick={() => onLearn(lesson)}>
+                  <BookOpen size={16} /> <span><b>{lessonDone ? 'Lesson (done): ' : 'Learn first: '}</b>{lesson.title}</span><span className="lf-go">{lessonDone ? 'review' : `${lesson.minutes} min →`}</span>
+                </button>
+              )}
               {ex.mock && (
                 <div className="variant-row">
                   <Btn variant="secondary" onClick={() => { setSeed(Date.now() % 2147483647 || 1); setInputs({}); setResults(null); setChecks(0); setReveal(false); }}><Dices size={16} /> New numbers</Btn>

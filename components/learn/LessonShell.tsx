@@ -20,7 +20,7 @@ const NEXT_LABEL: Partial<Record<StageId, string>> = { intro: 'Explore it', expl
 type Outcome = { xp: number; coins: number; repeat: boolean; stars: number; firstTry: number; total: number; levelUp: number | null };
 
 /** Loads a lesson's code on demand, then shows it in the template. */
-export default function LearnScreen(props: { g: Game; chapter: Chapter; lesson: LearnLesson; lessons: LearnLesson[]; onExit: () => void; onOpen: (l: LearnLesson) => void; openCalc?: () => void }) {
+export default function LearnScreen(props: { g: Game; chapter: Chapter; lesson: LearnLesson; lessons: LearnLesson[]; onExit: () => void; onOpen: (l: LearnLesson) => void; openCalc?: () => void; backLabel?: string }) {
   const [content, setContent] = useState<LessonContent | null>(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -47,8 +47,8 @@ export default function LearnScreen(props: { g: Game; chapter: Chapter; lesson: 
   );
 }
 
-export function LessonShell({ g, chapter, lesson, lessons, content, onExit, onOpen, openCalc }: {
-  g: Game; chapter: Chapter; lesson: LearnLesson; lessons: LearnLesson[]; content: LessonContent; onExit: () => void; onOpen: (l: LearnLesson) => void; openCalc?: () => void;
+export function LessonShell({ g, chapter, lesson, lessons, content, onExit, onOpen, openCalc, backLabel = 'Chapter' }: {
+  g: Game; chapter: Chapter; lesson: LearnLesson; lessons: LearnLesson[]; content: LessonContent; onExit: () => void; onOpen: (l: LearnLesson) => void; openCalc?: () => void; backLabel?: string;
 }) {
   const stages: StageId[] = ['intro', 'explore', 'formula', ...(content.checks.length ? (['practice'] as const) : []), 'done'];
   const [at, setAt] = useState(0);
@@ -160,7 +160,7 @@ export function LessonShell({ g, chapter, lesson, lessons, content, onExit, onOp
       {stage !== 'done' && (
         <footer className="learn-foot">
           <div className="learn-foot-in">
-            <Btn variant="ghost" onClick={() => (at === 0 ? onExit() : goTo(at - 1))}><ArrowLeft size={18} /> {at === 0 ? 'Chapter' : 'Back'}</Btn>
+            <Btn variant="ghost" onClick={() => (at === 0 ? onExit() : goTo(at - 1))}><ArrowLeft size={18} /> {at === 0 ? backLabel : 'Back'}</Btn>
             {stage === 'practice' && !allSolved && <span className="foot-note">{solved}/{content.checks.length} solved</span>}
             {openCalc && (
               <Btn variant="secondary" className="foot-calc" onClick={openCalc} title="Calculator" aria-label="Calculator">

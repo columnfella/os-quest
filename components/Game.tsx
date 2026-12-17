@@ -59,7 +59,7 @@ type Screen =
   | { v: 'home' }
   | { v: 'chapter'; id: string }
   | { v: 'play'; lesson: L }
-  | { v: 'learn'; lesson: LearnLesson }
+  | { v: 'learn'; lesson: LearnLesson; from?: Screen }
   | { v: 'exam'; chapterId: string }
   | { v: 'final' }
   | { v: 'evaluate'; chapterId: string }
@@ -179,12 +179,13 @@ export default function Game({ course: raw }: { course: Course }) {
                 <m.div key={'lab' + screen.lab.key} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
                   <LabScreen g={g} chapter={course.chapterMap[screen.chapterId]} meta={screen.lab} paper={screen.paper}
                     onExit={() => go(screen.paper ? { v: 'mock' } : { v: 'chapter', id: screen.chapterId })}
-                    onOpen={(lab) => go({ v: 'lab', chapterId: lab.chapterId, lab, paper: screen.paper })} />
+                    onOpen={(lab) => go({ v: 'lab', chapterId: lab.chapterId, lab, paper: screen.paper })}
+                    onLearn={(lesson) => go({ v: 'learn', lesson, from: screen })} />
                 </m.div>
               )}
               {screen.v === 'guide' && (
                 <m.div key="guide" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
-                  <StudyGuide g={g} onExit={() => go({ v: 'home' })} onLab={(chapterId, lab) => go({ v: 'lab', chapterId, lab })} onLearn={(lesson) => go({ v: 'learn', lesson })} onChapter={(id) => go({ v: 'chapter', id })} onMock={() => go({ v: 'mock' })} />
+                  <StudyGuide g={g} onExit={() => go({ v: 'home' })} onLab={(chapterId, lab) => go({ v: 'lab', chapterId, lab })} onLearn={(lesson) => go({ v: 'learn', lesson, from: { v: 'guide' } })} onChapter={(id) => go({ v: 'chapter', id })} onMock={() => go({ v: 'mock' })} />
                 </m.div>
               )}
               {screen.v === 'mock' && (
@@ -223,7 +224,8 @@ export default function Game({ course: raw }: { course: Course }) {
                     chapter={course.chapterMap[screen.lesson.chapterId]}
                     lesson={screen.lesson}
                     lessons={learnLessons(screen.lesson.chapterId)}
-                    onExit={() => go({ v: 'chapter', id: screen.lesson.chapterId })}
+                    onExit={() => go(screen.from ?? { v: 'chapter', id: screen.lesson.chapterId })}
+                    backLabel={screen.from?.v === 'lab' ? 'Back to the lab' : screen.from?.v === 'guide' ? 'Study guide' : 'Chapter'}
                     onOpen={(lesson) => go({ v: 'learn', lesson })}
                     openCalc={toggleCalc}
                   />
