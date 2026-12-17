@@ -1,6 +1,6 @@
 'use client';
 import { m } from 'framer-motion';
-import { Minus, Square, X, Calculator, CalendarDays, ChevronRight, GraduationCap, Moon, Settings, Star, Sun, SquareTerminal } from 'lucide-react';
+import { ListOrdered, Minus, Square, X, Calculator, CalendarDays, ChevronRight, GraduationCap, Moon, Settings, Star, Sun, SquareTerminal } from 'lucide-react';
 import { useCourse, type Chapter } from '@/lib/course';
 import { learnLessons } from '@/lessons';
 import { labProgress, progressFrom } from '@/lib/progress';
@@ -66,7 +66,7 @@ function ChapterCard({ ch, g, onOpen }: { ch: Chapter; i: number; g: Game; onOpe
   );
 }
 
-export default function Home({ g, onOpen, openPanel, onFinal, onMock }: { g: Game; onOpen: (chapterId: string) => void; openPanel: (p: PanelId) => void; onFinal?: () => void; onMock?: () => void }) {
+export default function Home({ g, onOpen, openPanel, onFinal, onMock, onGuide }: { g: Game; onOpen: (chapterId: string) => void; openPanel: (p: PanelId) => void; onFinal?: () => void; onMock?: () => void; onGuide?: () => void }) {
   const course = useCourse();
   const s = g.state;
   const totalDone = course.allLessons.filter((l) => s.lessons[l.id]?.done).length;
@@ -87,7 +87,8 @@ export default function Home({ g, onOpen, openPanel, onFinal, onMock }: { g: Gam
             </div>
             <div className="exam-card-actions">
               <Btn variant="primary" onClick={() => { onFinal(); }}><GraduationCap size={18} /> Start final exam</Btn>
-              {onMock && <Btn variant="secondary" onClick={onMock} title="Mock V3 / V4 calculation questions in exam order, with new numbers"><GraduationCap size={18} /> Mock final papers</Btn>}
+              {onMock && <Btn variant="secondary" onClick={onMock} title="Mock V3, V4 and V1/V2 (reconstructed) calculation questions, with new numbers"><GraduationCap size={18} /> Mock final papers</Btn>}
+              {onGuide && <Btn variant="secondary" onClick={onGuide} title="What to study first, by priority"><ListOrdered size={18} /> Priority study guide</Btn>}
             </div>
           </section>
         )}

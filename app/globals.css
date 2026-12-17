@@ -2669,3 +2669,4 @@ code, .prose-code, pre.out-table { font-family: var(--font-mono), 'Ubuntu Mono',
 .calc-dm-out.muted { color: var(--muted); font-family: inherit; font-size: 12px; }
 .calc-dm-out .q { color: #2f81d8; }
 .calc-dm-out .r { color: #e95420; }
+.sg-title { font-size: 18px; margin: 0 0 4px; }

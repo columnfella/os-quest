@@ -22,6 +22,7 @@ import { ActivityBar, HeaderBar, TerminalDock, TopPanel, type ActivityId } from 
 // the lab, shell and reference load only when opened, keeping the home page light
 import type { Paper } from './os/LabScreen';
 const Calculator = dynamic(() => import('./os/Calculator'), { ssr: false });
+const StudyGuide = dynamic(() => import('./os/StudyGuide'), { ssr: false });
 const MockPaper = dynamic(() => import('./os/MockPaper'), { ssr: false });
 const LabScreen = dynamic(() => import('./os/LabScreen'), { ssr: false, loading: () => <div className="onboard"><span className="spinner" aria-label="Loading exercise" /></div> });
 const DbReference = dynamic(() => import('./os/Reference').then((x) => x.Reference), { ssr: false, loading: () => <p className="out-empty"><span className="spinner small" /> Loading the reference…</p> });
@@ -64,7 +65,8 @@ type Screen =
   | { v: 'evaluate'; chapterId: string }
   | { v: 'results'; lesson: L; r: LessonResult }
   | { v: 'lab'; chapterId: string; lab: LabMeta; paper?: Paper }
-  | { v: 'mock' };
+  | { v: 'mock' }
+  | { v: 'guide' };
 
 export type PanelId = 'profile' | 'settings' | 'calc' | 'rename' | 'terminal';
 
@@ -165,7 +167,7 @@ export default function Game({ course: raw }: { course: Course }) {
             <AnimatePresence mode="wait">
               {screen.v === 'home' && (
                 <m.div key="home" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.18 }}>
-                  <Home g={g} onOpen={(id) => go({ v: 'chapter', id })} openPanel={openPanel} onFinal={() => go({ v: 'final' })} onMock={() => go({ v: 'mock' })} />
+                  <Home g={g} onOpen={(id) => go({ v: 'chapter', id })} openPanel={openPanel} onFinal={() => go({ v: 'final' })} onMock={() => go({ v: 'mock' })} onGuide={() => go({ v: 'guide' })} />
                 </m.div>
               )}
               {screen.v === 'chapter' && (
@@ -178,6 +180,11 @@ export default function Game({ course: raw }: { course: Course }) {
                   <LabScreen g={g} chapter={course.chapterMap[screen.chapterId]} meta={screen.lab} paper={screen.paper}
                     onExit={() => go(screen.paper ? { v: 'mock' } : { v: 'chapter', id: screen.chapterId })}
                     onOpen={(lab) => go({ v: 'lab', chapterId: lab.chapterId, lab, paper: screen.paper })} />
+                </m.div>
+              )}
+              {screen.v === 'guide' && (
+                <m.div key="guide" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+                  <StudyGuide g={g} onExit={() => go({ v: 'home' })} onLab={(chapterId, lab) => go({ v: 'lab', chapterId, lab })} onLearn={(lesson) => go({ v: 'learn', lesson })} onChapter={(id) => go({ v: 'chapter', id })} onMock={() => go({ v: 'mock' })} />
                 </m.div>
               )}
               {screen.v === 'mock' && (

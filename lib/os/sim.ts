@@ -390,3 +390,78 @@ export function pageOverhead(processBytes: number, entryBytes: number, sizes: nu
 
 /** Small random writes per second: RAID 4 is limited by its parity disk (2 I/Os per write), RAID 5 spreads 4 I/Os per write. */
 export const raidSmallWrites = (disks: number, iops: number, level: 4 | 5) => (level === 4 ? iops / 2 : (disks * iops) / 4);
+
+// ---------------------------------------------------------------- likely Mock V1/V2 topics (review-session formula sheet)
+
+/** Copy-on-write after fork(): each distinct page written (by either process) while still shared is copied once.
+ *  Writes after exec() by the child no longer share anything. */
+export function cowCopies(writes: { who: 'P' | 'C'; page: number }[], execAt = Infinity) {
+  const copied = new Set<number>();
+  writes.forEach((w, i) => { if (i < execAt) copied.add(w.page); });
+  return { copies: copied.size, pages: [...copied].sort((a, b) => a - b) };
+}
+
+/** int A[rows][cols], row-major, one row per page, `frames` frames: faults of the row-wise and column-wise loops. */
+export function rowMajorFaults(rows: number, cols: number, frames: number) {
+  const rowWise = rows; // each page (row) faults once
+  const colWise = frames >= rows ? rows : rows * cols; // every access is a new row; with fewer frames than rows they are evicted
+  return { rowWise, colWise };
+}
+
+/** Write amplification when GC victims are a fraction u valid: 1 / (1 − u). */
+export const writeAmp = (u: number) => 1 / (1 - u);
+
+/** RAID rebuild: bits read from the surviving disks, expected UREs and P(at least one). */
+export function ureRisk(survivors: number, diskTB: number, ratePow: number) {
+  const bits = survivors * diskTB * 1e12 * 8;
+  const expected = bits / 10 ** ratePow;
+  return { bits, expected, pAtLeastOne: 1 - Math.exp(-expected) };
+}
+
+/** Link-count lab: ops on a tiny namespace. Returns the inode link count and whether `sym` dangles. */
+export function linkCount(ops: string[]) {
+  const names = new Map<string, { inode: number } | { sym: string }>();
+  const count = new Map<number, number>();
+  let nextInode = 1;
+  for (const op of ops) {
+    const [cmd, a, b] = op.split(/\s+/);
+    if (cmd === 'create') { const i = nextInode++; names.set(a, { inode: i }); count.set(i, 1); }
+    else if (cmd === 'ln') { const t = names.get(a); if (t && 'inode' in t) { names.set(b, { inode: t.inode }); count.set(t.inode, (count.get(t.inode) ?? 0) + 1); } }
+    else if (cmd === 'symlink') names.set(b, { sym: a });
+    else if (cmd === 'rm') { const t = names.get(a); if (t && 'inode' in t) count.set(t.inode, (count.get(t.inode) ?? 1) - 1); names.delete(a); }
+  }
+  const resolve = (n: string, depth = 0): { inode: number } | null => { const t = names.get(n); if (!t || depth > 8) return null; return 'inode' in t ? t : resolve(t.sym, depth + 1); };
+  return { count: count.get(1) ?? 0, resolve };
+}
+
+/** Byte-range locks in arrival order: granted unless they overlap a granted lock of ANOTHER owner and either is X. */
+export function byteLocks(reqs: { owner: string; mode: 'S' | 'X'; start: number; end: number }[]) {
+  const granted: typeof reqs = [];
+  const ok: number[] = [];
+  reqs.forEach((r, i) => {
+    const clash = granted.some((g) => g.owner !== r.owner && g.start <= r.end && r.start <= g.end && (g.mode === 'X' || r.mode === 'X'));
+    if (!clash) { granted.push(r); ok.push(i + 1); }
+  });
+  return { granted: ok };
+}
+
+/** Resolve a path against a current directory (handles ., .., //, absolute paths). */
+export function resolvePath(cwd: string, path: string) {
+  const parts = (path.startsWith('/') ? [] : cwd.split('/')).concat(path.split('/'));
+  const out: string[] = [];
+  for (const p of parts) { if (!p || p === '.') continue; if (p === '..') out.pop(); else out.push(p); }
+  return '/' + out.join('/');
+}
+
+/** Direct access: record n of size R in blocks of size B (no spanning unless span = true). */
+export function recordLocate(n: number, R: number, B: number, span = false) {
+  if (span) { const byte = n * R; return { perBlock: B / R, block: Math.floor(byte / B), offset: byte % B }; }
+  const k = Math.floor(B / R);
+  return { perBlock: k, block: Math.floor(n / k), offset: (n % k) * R };
+}
+
+/** ACL checked top-down: for each right, the first entry that matches the user (directly or by group) AND names that right decides. */
+export function aclRights(entries: { who: string; allow: boolean; rights: string }[], user: string, groups: string[]) {
+  const matches = (w: string) => w === 'everyone' || w === user || groups.includes(w);
+  return ['r', 'w'].filter((right) => { const e = entries.find((x) => matches(x.who) && x.rights.includes(right)); return !!e && e.allow; }).join('') || 'none';
+}
