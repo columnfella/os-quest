@@ -21,6 +21,7 @@ import { ActivityBar, HeaderBar, TerminalDock, TopPanel, type ActivityId } from 
 
 // the lab, shell and reference load only when opened, keeping the home page light
 import type { Paper } from './os/LabScreen';
+const Calculator = dynamic(() => import('./os/Calculator'), { ssr: false });
 const MockPaper = dynamic(() => import('./os/MockPaper'), { ssr: false });
 const LabScreen = dynamic(() => import('./os/LabScreen'), { ssr: false, loading: () => <div className="onboard"><span className="spinner" aria-label="Loading exercise" /></div> });
 const DbReference = dynamic(() => import('./os/Reference').then((x) => x.Reference), { ssr: false, loading: () => <p className="out-empty"><span className="spinner small" /> Loading the reference…</p> });
@@ -72,8 +73,9 @@ export default function Game({ course: raw }: { course: Course }) {
   const g = useGame(course);
   const [screen, setScreen] = useState<Screen>({ v: 'home' });
   const [panel, setPanel] = useState<null | PanelId>(null);
-  const toggleCalc = useCallback(() => setPanel((p) => (p === 'calc' ? null : 'calc')), []);
-  const closeCalc = useCallback(() => setPanel((p) => (p === 'calc' ? null : p)), []);
+  // the calculator floats over every screen and stays open while you move between lessons, labs and exams
+  const [calc, setCalc] = useState(false);
+  const toggleCalc = useCallback(() => setCalc((c) => !c), []);
 
   useEffect(() => { if (!g.profile) setScreen({ v: 'home' }); }, [g.profile]);
   // VS Code's Ctrl+` toggles the terminal panel
@@ -84,9 +86,6 @@ export default function Game({ course: raw }: { course: Course }) {
     return () => window.removeEventListener('keydown', k);
   }, []);
 
-  // the calculator belongs to the screen it was opened on: leaving that screen (quitting or finishing a
-  // lesson, going home…) closes it. Its numbers are kept for next time.
-  useEffect(() => { closeCalc(); }, [screen, closeCalc]);
   const go = (s: Screen) => { setScreen(s); window.scrollTo({ top: 0 }); };
   // The database reference (side panel) and the full-screen terminal (overlay) open ON TOP of the current screen,
   // which stays mounted: a lesson, quiz or exercise keeps its progress while you look something up.
@@ -98,6 +97,7 @@ export default function Game({ course: raw }: { course: Course }) {
     else if (id === 'reference') setSide((x) => !x);
     else if (id === 'terminal') setFull((x) => !x);
     else if (id === 'dock') setDock((d) => !d);
+    else if (id === 'calc') setCalc((c) => !c);
     else setPanel(id);
   };
   const activity: ActivityId | null = full ? 'terminal' : screen.v === 'home' || screen.v === 'chapter' ? 'home' : null;
@@ -142,7 +142,7 @@ export default function Game({ course: raw }: { course: Course }) {
         ) : (
           <div className={`app ide ${dock ? 'has-dock' : ''} ${side ? 'has-side' : ''}`}>
             <TopPanel onActivities={() => pick('home')} />
-            <ActivityBar active={activity} side={side} dock={dock} onPick={pick} />
+            <ActivityBar active={activity} side={side} dock={dock} calc={calc} onPick={pick} />
             {side && (
               <aside className="side-panel" aria-label="Reference sheet">
                 <div className="side-head"><span>REFERENCE SHEET</span><span className="muted small">ch. 9, 10, 11, 14</span><span className="sb-spacer" /><button className="icon-btn" onClick={() => setSide(false)} aria-label="Close the reference sheet" title="Close">✕</button></div>
@@ -218,7 +218,7 @@ export default function Game({ course: raw }: { course: Course }) {
                     lessons={learnLessons(screen.lesson.chapterId)}
                     onExit={() => go({ v: 'chapter', id: screen.lesson.chapterId })}
                     onOpen={(lesson) => go({ v: 'learn', lesson })}
-                    openCalc={course.calculator ? toggleCalc : undefined}
+                    openCalc={toggleCalc}
                   />
                 </m.div>
               )}
@@ -237,6 +237,7 @@ export default function Game({ course: raw }: { course: Course }) {
               )}
             </AnimatePresence>
 
+            {calc && <Calculator onClose={() => setCalc(false)} />}
             {dock && <TerminalDock user={g.profile.name} onClose={() => setDock(false)} />}
             <ProfilePanel open={panel === 'profile'} onClose={() => setPanel(null)} g={g} onRename={() => setPanel('rename')} />
             <RenamePanel open={panel === 'rename'} onClose={() => setPanel(null)} g={g} />

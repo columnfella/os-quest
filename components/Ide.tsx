@@ -1,7 +1,7 @@
 'use client';
 // The IDE frame (VS Code × JetBrains): activity bar on the left, status bar at the bottom, and a dockable terminal
 // panel (Ctrl+`) that runs separate commands on the player's own copy of the database from any screen.
-import { BookOpen, ChevronLeft, Grip, HardDrive, Menu, Minus, Moon, PanelBottom, Square, Sun, Terminal as TermIcon, X } from 'lucide-react';
+import { BookOpen, Calculator, ChevronLeft, Grip, HardDrive, Menu, Minus, Moon, PanelBottom, Square, Sun, Terminal as TermIcon, X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { BatteryFull, Power, Volume2, Wifi } from 'lucide-react';
@@ -11,10 +11,10 @@ import { useTheme } from '@/lib/theme';
 
 const Terminal = dynamic(() => import('./os/Shell'), { ssr: false, loading: () => <p className="out-empty"><span className="spinner small" /> Starting the shell…</p> });
 
-export type ActivityId = 'home' | 'reference' | 'terminal' | 'dock' | 'profile' | 'settings';
+export type ActivityId = 'home' | 'reference' | 'terminal' | 'dock' | 'calc' | 'profile' | 'settings';
 
 /** The Ubuntu dock: app icons with an orange dot on the running one. */
-export function ActivityBar({ active, side, dock, onPick }: { active: ActivityId | null; side: boolean; dock: boolean; onPick: (id: ActivityId) => void }) {
+export function ActivityBar({ active, side, dock, calc, onPick }: { active: ActivityId | null; side: boolean; dock: boolean; calc?: boolean; onPick: (id: ActivityId) => void }) {
   const App = ({ id, label, tile, children, on }: { id: ActivityId; label: string; tile: string; children: React.ReactNode; on?: boolean }) => (
     <button className={`ab-item ${on ?? active === id ? 'on' : ''}`} onClick={() => onPick(id)} aria-label={label} title={label}>
       <span className={`dock-tile ${tile}`}>{children}</span>
@@ -25,6 +25,7 @@ export function ActivityBar({ active, side, dock, onPick }: { active: ActivityId
       <App id="home" label="OS Quest: chapters" tile="t-files"><HardDrive size={26} strokeWidth={1.8} /></App>
       <App id="terminal" label="Terminal (full screen)" tile="t-term"><span className="t-glyph">&gt;_</span></App>
       <App id="dock" label="Terminal panel (Ctrl+`)" tile="t-panel" on={dock}><PanelBottom size={24} strokeWidth={1.8} /></App>
+      <App id="calc" label="Calculator (mod, div, hex, log2)" tile="t-calc" on={calc}><Calculator size={24} strokeWidth={1.8} /></App>
       <App id="reference" label="Reference sheet" tile="t-help" on={side}><BookOpen size={24} strokeWidth={1.8} /></App>
       <span className="ab-spacer" />
       <App id="settings" label="Settings" tile="t-apps"><Grip size={24} strokeWidth={2} /></App>
