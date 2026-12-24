@@ -1,5 +1,9 @@
 # OS Quest
 
+> **About this repository:** this is my own project. I built it on my personal GitHub account and migrated it here, to my professional account, with its full commit history (original dates and messages). — Saadeddine El Hajjaji
+>
+> **Course content is left out on purpose:** the question banks, lessons and exam material belong to the course, so they were removed from every commit. The commits, their messages and dates are unchanged. What you see here is the software: engine, UI, API, tooling and tests. It needs your own content files to run (format: [content/README.md](content/README.md)).
+
 Practice for the **CSC 3351 Operating Systems final**: main memory, virtual memory, mass storage and file systems
 (Silberschatz, *Operating System Concepts* 10e, ch. 9, 10, 11, 13–14). Same engine as PostgreSQL Quest (Next.js 15,
 React 19, TypeScript), with an Ubuntu/GNOME look.
