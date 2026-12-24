@@ -27,3 +27,7 @@ React 19, TypeScript), with an Ubuntu/GNOME look.
 
 Topics follow the os-book.com slides; quiz and lab text is original except the mock-exam questions, which
 reproduce the course's mock finals for practice.
+
+## License
+
+Copyright © 2026 Saadeddine El Hajjaji. **All rights reserved.** You can read the code here, but using, copying, changing or selling it needs my written permission. See [LICENSE](LICENSE). Third-party parts keep their own licenses.
